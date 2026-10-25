@@ -7,7 +7,7 @@
 | ディレクトリ | 内容 |
 |---|---|
 | `.claude/` | 設計書からの実装・コードレビューのスキル |
-| `ec-site-docs/` | 検証用アプリの設計書（`基本設計/`・`詳細設計/`）と画面設計書テンプレート（`templates/`） |
+| `ec-site-docs/` | 検証用アプリの設計書（`基本設計/`・`詳細設計/`）と画面・API・バッチ設計書テンプレート（`テンプレート/`） |
 | `ec-site/ec-site-web/` | 検証用 ECサイトアプリ（フロントエンド React、バックエンド Go） |
 | `ec-site/docker/` | PostgreSQL の Docker 定義 |
 | `ec-site/ec-site-common/`・`ec-site-batch/`・`ec-site-infra/` | 空（今後追加） |
