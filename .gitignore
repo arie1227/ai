@@ -9,5 +9,8 @@
 # Node
 node_modules/
 
+# Java（Maven ビルド成果物）
+**/backend-java/target/
+
 # ログ
 *.log
