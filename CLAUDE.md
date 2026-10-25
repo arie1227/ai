@@ -8,7 +8,7 @@ Claude Code 用の skill 群（設計書からの実装・レビュー・単体�
 
 | ディレクトリ | 内容 | 詳細 |
 |---|---|---|
-| `.claude/` | 設計書からの実装・コードレビューの skill（`skills/*/SKILL.md`）、サブエージェント定義（`agents/*.md`） | [.claude/CLAUDE.md](.claude/CLAUDE.md) |
+| `.claude/` | 設計書からの実装・コードレビューの skill（`skills/*/SKILL.md`） | [.claude/CLAUDE.md](.claude/CLAUDE.md) |
 | `ec-site/ec-site-web/` | 検証用 ECサイトアプリ（フロントエンド React、バックエンド Go）。起動・テストのコマンドもここ | [CLAUDE.md](ec-site/ec-site-web/CLAUDE.md) |
 | `ec-site/docker/` | PostgreSQL の Docker 定義（スキーマ `01_init.sql`・初期データ `03_seed.sql`） | [DB再作成手順](ec-site/docker/DB再作成手順.md) |
 | `ec-site/ec-site-test/01_単体試験/` | 単体試験項目票の作成・レビュー・実施 skill／エージェント一式（`.claude/`）、画面試験ツール `screen-test/`、成果物 `01_画面/`（`00_templates/` テンプレート、`01_試験項目/` 試験項目票、`02_試験結果/` 実施結果） | [CLAUDE.md](ec-site/ec-site-test/01_単体試験/CLAUDE.md) |
@@ -23,7 +23,7 @@ Claude Code 用の skill 群（設計書からの実装・レビュー・単体�
 
 ## skill を使うときの cwd
 
-skill 定義は `.claude/skills/*/SKILL.md`、サブエージェント定義は `.claude/agents/*.md`（いずれもリポジトリルート）。**skill を使うときはリポジトリルートを cwd にして Claude Code を起動する**（`.claude/` がそこにあり、skill 内の相対パスもリポジトリルート基準で解決される）。**ただし単体試験項目票の作成・レビュー・実施（`write-unit-case-*` / `review-unit-case-*` / `write-playwright-unit-test` / `run-playwright-unit-test` と `unit-case-writer` / `unit-case-reviewer` エージェント）は `ec-site/ec-site-test/01_単体試験/` に独自の `.claude/` と `.mcp.json` を持つため、これらを使うときは `ec-site/ec-site-test/01_単体試験/` を cwd にして Claude Code を起動する**（設計書 `../../../ec-site-docs/詳細設計/` やアプリ `../../ec-site-web/` は相対パスで参照する）。
+skill 定義は `.claude/skills/*/SKILL.md`（リポジトリルート）。writer / reviewer などのサブエージェント定義はこのリポジトリには置かず、ユーザー全体の `~/.claude/agents/` を使う（正本は `~/ai-common/agents/`。編集・反映の手順は `~/ai-common/README.md`）。**skill を使うときはリポジトリルートを cwd にして Claude Code を起動する**（`.claude/` がそこにあり、skill 内の相対パスもリポジトリルート基準で解決される）。**ただし単体試験項目票の作成・レビュー・実施（`write-unit-case-*` / `review-unit-case-*` / `write-playwright-unit-test` / `run-playwright-unit-test` と `unit-case-writer` / `unit-case-reviewer` エージェント）は `ec-site/ec-site-test/01_単体試験/` に独自の `.claude/` と `.mcp.json` を持つため、これらを使うときは `ec-site/ec-site-test/01_単体試験/` を cwd にして Claude Code を起動する**（設計書 `../../../ec-site-docs/詳細設計/` やアプリ `../../ec-site-web/` は相対パスで参照する）。
 
 skill 一覧と工程・分類の対応表の正本はリポジトリルートの `@Skills要件.md`。skill を追加・改名したらこの表も更新する。
 
