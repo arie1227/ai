@@ -1,6 +1,6 @@
 # ec-site 注文完了画面設計書
 
-画面名: 注文完了画面（SC-05）。URL: `/orders/:orderNumber/complete`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/OrderCompletePage.tsx`。使用API: A-14 `GET /api/orders/:orderNumber`（`ec-site/ec-site-web/backend/internal/handler/order_handler.go`）。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-14 注文内容取得API設計書](../02_API設計書/ec-site-A-14_注文内容取得API設計書.md) を根拠に作成した注文完了画面単体の詳細設計書であり、実装前の新規設計である。注文確定処理については「ec-site-SC-04_購入手続き画面設計書.md」を参照。
+画面名: 注文完了画面（SC-05）。URL: `/orders/:orderNumber/complete`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/OrderCompletePage.tsx`。使用API: A-14 `GET /api/orders/:orderNumber`。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-14 注文内容取得API設計書](../02_API設計書/ec-site-A-14_注文内容取得API設計書.md) を根拠に作成した注文完了画面単体の詳細設計書であり、実装前の新規設計である。注文確定処理については「ec-site-SC-04_購入手続き画面設計書.md」を参照。
 
 ## 1. 画面項目定義
 

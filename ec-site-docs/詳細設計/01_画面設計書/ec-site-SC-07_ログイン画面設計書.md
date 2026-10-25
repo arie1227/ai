@@ -1,6 +1,6 @@
 # ec-site ログイン画面設計書
 
-画面名: ログイン画面（SC-07）。URL: `/login`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/LoginPage.tsx`。使用API: A-03 `POST /api/auth/login`（`ec-site/ec-site-web/backend/internal/handler/auth_handler.go`）。JWT の発行は `ec-site/ec-site-web/backend/internal/auth/` で行う。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-03 ログインAPI設計書](../02_API設計書/ec-site-A-03_ログインAPI設計書.md) を根拠に作成したログイン画面単体の詳細設計書であり、実装前の新規設計である。会員登録画面については「ec-site-SC-06_会員登録画面設計書.md」を参照。
+画面名: ログイン画面（SC-07）。URL: `/login`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/LoginPage.tsx`。使用API: A-03 `POST /api/auth/login`。JWT の発行は A-03 の設計書に従いバックエンドで行う。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-03 ログインAPI設計書](../02_API設計書/ec-site-A-03_ログインAPI設計書.md) を根拠に作成したログイン画面単体の詳細設計書であり、実装前の新規設計である。会員登録画面については「ec-site-SC-06_会員登録画面設計書.md」を参照。
 
 ## 1. 画面項目定義
 

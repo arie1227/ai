@@ -1,6 +1,6 @@
 # ec-site 商品一覧画面設計書
 
-画面名: 商品一覧画面（SC-01）。URL: `/products`（`/` から遷移した場合も同一画面）。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/ProductListPage.tsx`。使用API: A-05 `GET /api/categories`、A-06 `GET /api/products`（`ec-site/ec-site-web/backend/internal/handler/product_handler.go`）。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-05 カテゴリ一覧取得API設計書](../02_API設計書/ec-site-A-05_カテゴリ一覧取得API設計書.md)、[A-06 商品検索API設計書](../02_API設計書/ec-site-A-06_商品検索API設計書.md) を根拠に作成した商品一覧画面単体の詳細設計書であり、実装前の新規設計である。商品詳細画面については「ec-site-SC-02_商品詳細画面設計書.md」を参照。
+画面名: 商品一覧画面（SC-01）。URL: `/products`（`/` から遷移した場合も同一画面）。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/ProductListPage.tsx`。使用API: A-05 `GET /api/categories`、A-06 `GET /api/products`。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-05 カテゴリ一覧取得API設計書](../02_API設計書/ec-site-A-05_カテゴリ一覧取得API設計書.md)、[A-06 商品検索API設計書](../02_API設計書/ec-site-A-06_商品検索API設計書.md) を根拠に作成した商品一覧画面単体の詳細設計書であり、実装前の新規設計である。商品詳細画面については「ec-site-SC-02_商品詳細画面設計書.md」を参照。
 
 ## 1. 画面項目定義
 

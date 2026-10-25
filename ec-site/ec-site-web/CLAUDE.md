@@ -4,8 +4,8 @@
 
 - ECサイト（商品一覧・検索・カート・購入・会員登録）。基本設計は `ec-site-docs/基本設計/`、画面設計は `ec-site-docs/詳細設計/01_画面設計書/`、API設計は `ec-site-docs/詳細設計/02_API設計書/`。旧Todoの設計書は削除済みで、現在のアプリにTodo実装はない。
 - フロントエンド `frontend/`: React 19 / TypeScript / Vite / React Router の SPA。API 呼び出しは `src/api/client.ts` に集約し、全リクエストに `X-Requested-With: XMLHttpRequest` を付ける。
-- バックエンド `backend/`: Go / Gin / GORM / PostgreSQL 17（Docker）。`handler`（入力チェック）→ `service`（業務ロジック・トランザクション）→ `repository` → `model` 構成。認証は JWT を HttpOnly Cookie `ec-site_token` に入れる。
-- スキーマと初期データは `ec-site/docker/postgresql/initdb/`（`01_init.sql`・`03_seed.sql`）で作成し、GORM の `AutoMigrate` は使わない。initdb はボリュームが空の初回起動時のみ実行されるため、変更したら `ec-site/docker/DB再作成手順.md` に従って作り直す。
+- バックエンド `backend/`（現状は Go / Gin / GORM。Java 版を追加予定で、設計書は言語非依存）/ PostgreSQL 17（Docker）。`handler`（入力チェック）→ `service`（業務ロジック・トランザクション）→ `repository` → `model` 構成（Go 版）。認証は JWT を HttpOnly Cookie `ec-site_token` に入れる。
+- スキーマと初期データは `ec-site/docker/postgresql/initdb/`（`01_init.sql`・`03_seed.sql`）で作成し、アプリはスキーマを変更しない（Go 版は GORM の `AutoMigrate` を使わない）。initdb はボリュームが空の初回起動時のみ実行されるため、変更したら `ec-site/docker/DB再作成手順.md` に従って作り直す。
 - 事前準備: `ec-site/docker/.env` と `ec-site/ec-site-web/.env` をそれぞれ `.env.example` からコピーして値を埋める（`.env` は Git 管理外。`JWT_SECRET` は32文字以上。`ec-site/docker/.env` の `POSTGRES_PLAYWRIGHT_PASSWORD` は compose の必須変数）。Node.js 20.19 以上が必要（Homebrew の Node が壊れている環境では `ec-site/ec-site-test/01_単体試験/screen-test/.runtime/` の Node 22 を PATH に足す）。
 
 ```bash

@@ -8,7 +8,7 @@
 |---|---|
 | `.claude/` | 設計書からの実装・コードレビューのスキル |
 | `ec-site-docs/` | 検証用アプリの設計書（`基本設計/`・`詳細設計/`）と画面・API・バッチ設計書テンプレート（`テンプレート/`） |
-| `ec-site/ec-site-web/` | 検証用 ECサイトアプリ（フロントエンド React、バックエンド Go） |
+| `ec-site/ec-site-web/` | 検証用 ECサイトアプリ（フロントエンド React、バックエンド Go または Java） |
 | `ec-site/docker/` | PostgreSQL の Docker 定義 |
 | `ec-site/ec-site-common/`・`ec-site-batch/`・`ec-site-infra/` | 空（今後追加） |
 | `docs/` | `claude/`・`codex/` の作業メモ類 |
@@ -19,7 +19,7 @@
 商品一覧・商品検索・カート・購入・会員登録を備えた ECサイトです。
 
 - フロントエンド: React / TypeScript / Vite / React Router（`ec-site/ec-site-web/frontend`）
-- バックエンド: Go / Gin / GORM、JWT 認証（`ec-site/ec-site-web/backend`）
+- バックエンド: JWT 認証の JSON API。Go 版と Java 版があり差し替え可能（実装例は `ec-site-docs/基本設計/ec-site-システム構成設計書.md` の 1.4）
 - DB: PostgreSQL 17（Docker、`ec-site/docker`）。スキーマと初期データは `ec-site/docker/postgresql/initdb/` で作成
 
 ```bash

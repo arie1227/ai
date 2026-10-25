@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## リポジトリの目的と構成
 
-Claude Code 用の skill 群（設計書からの実装・レビュー・単体試験票の作成/レビュー/実行）と、その検証用 ECサイトアプリ（React + Go）を管理するリポジトリ。このファイルは各ディレクトリへの案内で、詳細は下表の各 `CLAUDE.md` に書く（そのディレクトリ配下のファイルを扱うときに読み込まれる）。
+Claude Code 用の skill 群（設計書からの実装・レビュー・単体試験票の作成/レビュー/実行）と、その検証用 ECサイトアプリ（React + Go/Java 差し替え可能）を管理するリポジトリ。このファイルは各ディレクトリへの案内で、詳細は下表の各 `CLAUDE.md` に書く（そのディレクトリ配下のファイルを扱うときに読み込まれる）。
 
 | ディレクトリ | 内容 | 詳細 |
 |---|---|---|
 | `.claude/` | 設計書からの実装・コードレビューの skill（`skills/*/SKILL.md`）、サブエージェント定義（`agents/*.md`） | [.claude/CLAUDE.md](.claude/CLAUDE.md) |
-| `ec-site/ec-site-web/` | 検証用 ECサイトアプリ（フロントエンド React、バックエンド Go）。起動・テストのコマンドもここ | [CLAUDE.md](ec-site/ec-site-web/CLAUDE.md) |
+| `ec-site/ec-site-web/` | 検証用 ECサイトアプリ（フロントエンド React、バックエンド Go または Java）。起動・テストのコマンドもここ | [CLAUDE.md](ec-site/ec-site-web/CLAUDE.md) |
 | `ec-site/docker/` | PostgreSQL の Docker 定義（スキーマ `01_init.sql`・初期データ `03_seed.sql`） | [DB再作成手順](ec-site/docker/DB再作成手順.md) |
 | `ec-site/ec-site-test/01_単体試験/` | 単体試験項目票の作成・レビュー・実施 skill／エージェント一式（`.claude/`）、画面試験ツール `screen-test/`、成果物 `01_画面/`（`00_templates/` テンプレート、`01_試験項目/` 試験項目票、`02_試験結果/` 実施結果） | [CLAUDE.md](ec-site/ec-site-test/01_単体試験/CLAUDE.md) |
 | `ec-site-docs/` | ECサイトの設計書（下記） | — |

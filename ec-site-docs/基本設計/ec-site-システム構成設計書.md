@@ -7,36 +7,27 @@ ECサイトアプリの構成・設計方針・起動構成を定義する。画
 ### 1.1 構成
 
 - **フロントエンド**: React（TypeScript）による SPA。ビルドは Vite、画面遷移は React Router で行う。画面はすべてブラウザ側で描画し、データはバックエンドの JSON API から取得する。
-- **バックエンド**: Go + Gin による JSON API。DBアクセスは GORM、認証は JWT、パスワードハッシュは bcrypt で行う。
-- **DB**: PostgreSQL 17（`ec-site/docker`）。スキーマはDDL（`ec-site/docker/postgresql/initdb/01_init.sql`）で作成し、GORM の `AutoMigrate` は使わない。
-- **レイヤー構成（バックエンド）**: `handler`（リクエスト・レスポンスの変換、入力チェック）→ `service`（業務ロジック、トランザクション）→ `repository`（GORM によるDBアクセス）→ `model`（テーブルに対応する構造体）。
+- **バックエンド**: JSON API。認証は JWT、パスワードハッシュは bcrypt で行う。実装言語は Go / Java のいずれでもよく、同一のAPI仕様・DBスキーマに従う（実装例は 1.4）。
+- **DB**: PostgreSQL 17（`ec-site/docker`）。スキーマはDDL（`ec-site/docker/postgresql/initdb/01_init.sql`）で作成し、アプリはスキーマを変更しない。
+- **レイヤー構成（バックエンド）**: 入力チェック（リクエスト・レスポンスの変換を含む）→ 業務ロジック（トランザクション）→ DBアクセス（テーブルに対応するモデルを使う）の責務に分ける。パッケージ名・ファイル配置は実装ごとに定める。
 - **対象外**: 管理画面（商品・カテゴリ登録、注文ステータス変更）、注文履歴画面、配送先住所の編集・削除画面、会員情報変更・退会、パスワード再設定、実際の決済処理。
 
 ### 1.2 ディレクトリ構成
 
 ```
 ec-site/ec-site-web/
-├── backend/                   # Go
-│   ├── go.mod
-│   ├── cmd/server/main.go     # 起動・ルーティング
-│   └── internal/
-│       ├── config/            # 環境変数の読み込み
-│       ├── model/             # GORM モデル
-│       ├── repository/        # DBアクセス
-│       ├── service/           # 業務ロジック・トランザクション
-│       ├── handler/           # Gin ハンドラ・入力チェック
-│       ├── middleware/        # 認証・CSRF対策ヘッダー・エラー処理
-│       └── auth/              # JWT の発行・検証、パスワードハッシュ
-└── frontend/                  # React
-    ├── package.json
-    ├── vite.config.ts
-    └── src/
-        ├── main.tsx
-        ├── App.tsx            # ルーティング定義
-        ├── api/               # API クライアント
-        ├── components/        # 共通ヘッダー・メッセージ表示・ルートガード等
-        ├── pages/             # 画面コンポーネント
-        └── utils/             # 金額・日時の表示形式
+├── frontend/                  # React（バックエンド実装によらず共通）
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── src/
+│       ├── main.tsx
+│       ├── App.tsx            # ルーティング定義
+│       ├── api/               # API クライアント
+│       ├── components/        # 共通ヘッダー・メッセージ表示・ルートガード等
+│       ├── pages/             # 画面コンポーネント
+│       └── utils/             # 金額・日時の表示形式
+├── backend-go/                # バックエンド実装例（Go）→ 1.4
+└── backend-java/              # バックエンド実装例（Java）→ 1.4
 ```
 
 ### 1.3 起動構成
@@ -48,3 +39,14 @@ ec-site/ec-site-web/
 
 - バックエンドの設定は環境変数で与える（DB接続情報、`JWT_SECRET`、`SERVER_PORT`、`COOKIE_SECURE`、`STATIC_DIR`）。`ec-site/ec-site-web/.env.example` に項目を列挙する。
 - 日時はすべて日本時間（`Asia/Tokyo`）で扱う。
+
+### 1.4 バックエンド実装例（付録）
+
+バックエンドはいずれの実装も同一のAPI仕様・DBスキーマに従い、`app-run.sh [go|java]` で切り替える。以下は実装ごとの構成例であり、設計上の制約ではない。
+
+| 実装 | ディレクトリ | 技術 | 構成 |
+|---|---|---|---|
+| Go | `ec-site/ec-site-web/backend-go/` | Go + Gin、DBアクセスは GORM | `cmd/server/main.go`（起動・ルーティング）、`internal/` 配下に `config`・`model`・`repository`・`service`・`handler`・`middleware`・`auth` |
+| Java | `ec-site/ec-site-web/backend-java/` | Java 21、Spring Boot 3、MyBatis、Maven | 実装時に確定し、確定後にここへ追記する |
+
+APIごとの実装ファイルの対応は `ec-site/ec-site-web/CLAUDE.md` に記載する（設計書には書かない）。

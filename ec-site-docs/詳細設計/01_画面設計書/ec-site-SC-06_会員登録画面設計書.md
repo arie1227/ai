@@ -1,6 +1,6 @@
 # ec-site 会員登録画面設計書
 
-画面名: 会員登録画面（SC-06）。URL: `/signup`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/SignupPage.tsx`。使用API: A-02 `POST /api/auth/signup`（`ec-site/ec-site-web/backend/internal/handler/auth_handler.go`）。登録処理はバックエンドの `ec-site/ec-site-web/backend/internal/service/user_service.go` で行う。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-02 会員登録API設計書](../02_API設計書/ec-site-A-02_会員登録API設計書.md) を根拠に作成した会員登録画面単体の詳細設計書であり、実装前の新規設計である。ログイン画面については「ec-site-SC-07_ログイン画面設計書.md」を参照。
+画面名: 会員登録画面（SC-06）。URL: `/signup`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/SignupPage.tsx`。使用API: A-02 `POST /api/auth/signup`。登録処理は A-02 の設計書に従いバックエンドで行う。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-02 会員登録API設計書](../02_API設計書/ec-site-A-02_会員登録API設計書.md) を根拠に作成した会員登録画面単体の詳細設計書であり、実装前の新規設計である。ログイン画面については「ec-site-SC-07_ログイン画面設計書.md」を参照。
 
 ## 1. 画面項目定義
 
@@ -71,7 +71,7 @@ A-02 `POST /api/auth/signup` 呼び出し時にチェックする。エラー時
 ### 3.3 登録（正常時／バリデーションエラー時）
 
 - 各項目を入力して登録するボタンを押下すると、A-02 `POST /api/auth/signup`（`name`・`email`・`password`・`passwordConfirm`・`phoneNumber`）を呼び出す。
-- **正常時**（`201`）: バックエンド（`user_service.go`）が `users` を作成する（メールアドレスは小文字に変換した値、パスワードは bcrypt でハッシュ化した値、電話番号は未入力なら NULL）。作成後、JWT を発行して Cookie に設定し、ログインした状態にする。画面は共通ヘッダーを更新し（ログイン中の表示になる）、`/products` へ遷移して画面メッセージ（成功）「会員登録が完了しました」を表示する。
+- **正常時**（`201`）: バックエンドが `users` を作成する（メールアドレスは小文字に変換した値、パスワードは bcrypt でハッシュ化した値、電話番号は未入力なら NULL）。作成後、JWT を発行して Cookie に設定し、ログインした状態にする。画面は共通ヘッダーを更新し（ログイン中の表示になる）、`/products` へ遷移して画面メッセージ（成功）「会員登録が完了しました」を表示する。
 - **バリデーションエラー時**（`400`）: ユーザーは作成されない。会員登録画面にとどまり、氏名・メールアドレス・電話番号の入力値は保持し、パスワード・パスワード（確認）は空にする。エラーのある項目の下に `fieldErrors` のメッセージを表示する。前回表示していたエラーメッセージは消してから表示する。
 - **同時登録による重複**: 重複チェック通過後、保存時に他のリクエストが同じメールアドレスを先に登録していた場合（一意制約 `uq_users_email` 違反）も、バリデーションエラー時と同様に `email` に「このメールアドレスは既に登録されています」を返す。
 
