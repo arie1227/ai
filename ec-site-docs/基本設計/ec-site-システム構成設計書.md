@@ -47,6 +47,6 @@ ec-site/ec-site-web/
 | 実装 | ディレクトリ | 技術 | 構成 |
 |---|---|---|---|
 | Go | `ec-site/ec-site-web/backend-go/` | Go + Gin、DBアクセスは GORM | `cmd/server/main.go`（起動・ルーティング）、`internal/` 配下に `config`・`model`・`repository`・`service`・`handler`・`middleware`・`auth` |
-| Java | `ec-site/ec-site-web/backend-java/` | Java 21、Spring Boot 3、MyBatis、Maven | 実装時に確定し、確定後にここへ追記する |
+| Java | `ec-site/ec-site-web/backend-java/` | Java 21、Spring Boot 3、MyBatis、Gradle | 実装時に確定し、確定後にここへ追記する |
 
 APIごとの実装ファイルの対応は `ec-site/ec-site-web/CLAUDE.md` に記載する（設計書には書かない）。
