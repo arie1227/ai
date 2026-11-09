@@ -33,6 +33,15 @@ dependencies {
     testImplementation 'org.apache.groovy:groovy'
     testImplementation 'org.spockframework:spock-core:2.4-groovy-4.0'
     testImplementation 'org.spockframework:spock-spring:2.4-groovy-4.0'
+    // Spock の mock maker が参照する（Mockito を外したので明示する）
+    testRuntimeOnly 'net.bytebuddy:byte-buddy'
+}
+
+// テストはモックライブラリを使わない（Groovy のマップ→インターフェース変換のスタブで足りる）。
+// Mockito が入っていると Spock の Spring 連携が inline モックメーカー（JVM への自己アタッチ）を毎回初期化し、
+// 自己アタッチできない環境（サンドボックス等）でテストが起動しなくなるため、テストの依存から外す
+configurations.matching { it.name.startsWith('test') }.configureEach {
+    exclude group: 'org.mockito'
 }
 
 // app-run.sh が固定名で起動できるよう、-plain.jar を作らずファイル名を固定する
@@ -46,4 +55,10 @@ bootJar {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // @TempDir などの一時ファイルをビルド出力の下に置く（OS の一時領域に書けない環境でも動くように）
+    def testTmp = layout.buildDirectory.dir('tmp/test-tmp')
+    doFirst {
+        testTmp.get().asFile.mkdirs()
+    }
+    systemProperty 'java.io.tmpdir', testTmp.get().asFile.absolutePath
 }
