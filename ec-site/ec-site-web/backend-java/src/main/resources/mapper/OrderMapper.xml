@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ecsite.mapper.OrderMapper">
+
+  <resultMap id="orderWithItems" type="Order">
+    <id property="id" column="id"/>
+    <result property="orderNumber" column="order_number"/>
+    <result property="userId" column="user_id"/>
+    <result property="status" column="status"/>
+    <result property="paymentMethod" column="payment_method"/>
+    <result property="subtotalAmount" column="subtotal_amount"/>
+    <result property="shippingFee" column="shipping_fee"/>
+    <result property="totalAmount" column="total_amount"/>
+    <result property="shippingRecipientName" column="shipping_recipient_name"/>
+    <result property="shippingPostalCode" column="shipping_postal_code"/>
+    <result property="shippingPrefecture" column="shipping_prefecture"/>
+    <result property="shippingCity" column="shipping_city"/>
+    <result property="shippingAddressLine" column="shipping_address_line"/>
+    <result property="shippingBuilding" column="shipping_building"/>
+    <result property="shippingPhoneNumber" column="shipping_phone_number"/>
+    <result property="orderedAt" column="ordered_at"/>
+    <collection property="items" ofType="OrderItem" select="findItems" column="id"/>
+  </resultMap>
+
+  <select id="existsByOrderNumber" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM orders WHERE order_number = #{orderNumber})
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO orders (order_number, user_id, status, payment_method, subtotal_amount, shipping_fee, total_amount,
+                        shipping_recipient_name, shipping_postal_code, shipping_prefecture, shipping_city,
+                        shipping_address_line, shipping_building, shipping_phone_number, ordered_at)
+    VALUES (#{orderNumber}, #{userId}, #{status}, #{paymentMethod}, #{subtotalAmount}, #{shippingFee}, #{totalAmount},
+            #{shippingRecipientName}, #{shippingPostalCode}, #{shippingPrefecture}, #{shippingCity},
+            #{shippingAddressLine}, #{shippingBuilding}, #{shippingPhoneNumber}, #{orderedAt})
+  </insert>
+
+  <insert id="insertItem" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, subtotal)
+    VALUES (#{orderId}, #{productId}, #{productName}, #{unitPrice}, #{quantity}, #{subtotal})
+  </insert>
+
+  <select id="findByNumberAndUser" resultMap="orderWithItems">
+    SELECT id, order_number, user_id, status, payment_method, subtotal_amount, shipping_fee, total_amount,
+           shipping_recipient_name, shipping_postal_code, shipping_prefecture, shipping_city,
+           shipping_address_line, shipping_building, shipping_phone_number, ordered_at
+    FROM orders WHERE order_number = #{orderNumber} AND user_id = #{userId}
+  </select>
+
+  <select id="findItems" resultType="OrderItem">
+    SELECT id, order_id, product_id, product_name, unit_price, quantity, subtotal
+    FROM order_items WHERE order_id = #{id} ORDER BY id ASC
+  </select>
+</mapper>
