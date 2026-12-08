@@ -2,7 +2,7 @@
 
 ## Skill一覧
 
-単体試験関連を除く skill の正本は `~/workspace/ai-common/skills/` にある（このリポジトリには置かない）。
+単体試験関連を除く skill の正本は `~/workspace/ai-settings/skills/` にある（このリポジトリには置かない）。
 
 | 大分類 | 中分類 | 小分類 | Skill名 | Skill概要 |
 | --- | --- | --- | --- | --- |
@@ -234,7 +234,7 @@
 
 #### 使い方
 
-- Issue対応の4 skill と2エージェントの正本は `~/workspace/ai-common/`（`agents/issue-*/`・`skills/{plan-issue,implement-issue,review-issue-plan,review-issue-implementation}/`）にあり、このリポジトリの Git 管理外。cwd を問わずどのプロジェクトでも使える
+- Issue対応の4 skill と2エージェントの正本は `~/workspace/ai-settings/`（`agents/issue-*/`・`skills/{plan-issue,implement-issue,review-issue-plan,review-issue-implementation}/`）にあり、このリポジトリの Git 管理外。cwd を問わずどのプロジェクトでも使える
 - 対象リポジトリを cwd にしたセッションで、Issue番号またはURLを添えて Worker に依頼する
   - 例: `issue-worker で Issue #26 を対応して`
   - 例: `@"issue-worker (agent)" https://github.com/{owner}/{repo}/issues/26`

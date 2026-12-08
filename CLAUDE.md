@@ -22,12 +22,12 @@ Claude Code 用の skill 群（設計書からの実装・レビュー・単体�
 
 ## skill の置き場所と cwd
 
-設計書からの実装・コードレビューなどの skill と、writer / reviewer などのサブエージェント定義は、このリポジトリには置かない。正本は `~/workspace/ai-common/skills/`・`~/workspace/ai-common/agents/` で、`~/.claude/` と Codex 用の置き場所に配られるため、cwd を問わず使える（新規作成・改修の書き方と反映の手順は `~/workspace/ai-common/README.md`）。**ただし単体試験項目票の作成・レビュー・実施（`write-unit-case-*` / `review-unit-case-*` / `write-playwright-unit-test` / `run-playwright-unit-test` と `unit-case-writer` / `unit-case-reviewer` エージェント）は `ec-site/ec-site-test/01_単体試験/` に独自の `.claude/` と `.mcp.json` を持つため、これらを使うときは `ec-site/ec-site-test/01_単体試験/` を cwd にして Claude Code を起動する**（設計書 `../../../ec-site-docs/詳細設計/` やアプリ `../../ec-site-web/` は相対パスで参照する）。
+設計書からの実装・コードレビューなどの skill と、writer / reviewer などのサブエージェント定義は、このリポジトリには置かない。正本は `~/workspace/ai-settings/skills/`・`~/workspace/ai-settings/agents/` で、`~/.claude/` と Codex 用の置き場所に配られるため、cwd を問わず使える（新規作成・改修の書き方と反映の手順は `~/workspace/ai-settings/README.md`）。**ただし単体試験項目票の作成・レビュー・実施（`write-unit-case-*` / `review-unit-case-*` / `write-playwright-unit-test` / `run-playwright-unit-test` と `unit-case-writer` / `unit-case-reviewer` エージェント）は `ec-site/ec-site-test/01_単体試験/` に独自の `.claude/` と `.mcp.json` を持つため、これらを使うときは `ec-site/ec-site-test/01_単体試験/` を cwd にして Claude Code を起動する**（設計書 `../../../ec-site-docs/詳細設計/` やアプリ `../../ec-site-web/` は相対パスで参照する）。
 
 skill 一覧と工程・分類の対応表の正本はリポジトリルートの `@Skills要件.md`。skill を追加・改名したらこの表も更新する。
 
 ## どの作業でどの CLAUDE.md を読むか
 
-- skill の新規作成・改修、コードレビュー系 skill の構成 → `~/workspace/ai-common/README.md`（「スキルの決まり」）
+- skill の新規作成・改修、コードレビュー系 skill の構成 → `~/workspace/ai-settings/README.md`（「スキルの決まり」）
 - アプリの起動・DB・テスト・ビルド → [ec-site-web の CLAUDE.md](ec-site/ec-site-web/CLAUDE.md)
 - 単体試験項目票（Writer/Reviewer）・Playwright CLI 画面試験 → [01_単体試験の CLAUDE.md](ec-site/ec-site-test/01_単体試験/CLAUDE.md)（cwd が `01_単体試験/` でないときは自動では読み込まれないので、明示的に Read する）
