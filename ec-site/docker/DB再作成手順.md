@@ -19,7 +19,7 @@ PostgreSQL イメージの初期化スクリプト（`postgresql/initdb/` → �
 
 - **手順1でTodoのデータはすべて削除され、元に戻せない。** 残したいデータがある場合は、先に下記「（任意）事前バックアップ」を行う。
 - `.env` の `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_READONLY_PASSWORD` / `POSTGRES_PLAYWRIGHT_PASSWORD` は再作成後の値になる。変更したい場合は手順1の前に `.env` を編集しておく。
-- ec-site のバックエンド（`ec-site/ec-site-web/backend`）はスキーマを変更しないため、再作成後にアプリを起動してもテーブル構成は変わらない。
+- ec-site のバックエンド（`ec-site/ec-site-web/backend-go`）はスキーマを変更しないため、再作成後にアプリを起動してもテーブル構成は変わらない。
 
 ## 前提
 

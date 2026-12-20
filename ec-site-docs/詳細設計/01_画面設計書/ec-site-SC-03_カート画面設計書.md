@@ -1,6 +1,6 @@
 # ec-site カート画面設計書
 
-画面名: カート画面（SC-03）。URL: `/cart`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/CartPage.tsx`。使用API: A-08 `GET /api/cart`、A-10 `PATCH /api/cart/items/:cartItemId`、A-11 `DELETE /api/cart/items/:cartItemId`（`ec-site/ec-site-web/backend/internal/handler/cart_handler.go`）。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-08 カート取得API設計書](../02_API設計書/ec-site-A-08_カート取得API設計書.md)、[A-10 カート数量変更API設計書](../02_API設計書/ec-site-A-10_カート数量変更API設計書.md)、[A-11 カート明細削除API設計書](../02_API設計書/ec-site-A-11_カート明細削除API設計書.md) を根拠に作成したカート画面単体の詳細設計書であり、実装前の新規設計である。カートへの商品追加は「ec-site-SC-02_商品詳細画面設計書.md」、購入手続きは「ec-site-SC-04_購入手続き画面設計書.md」を参照。
+画面名: カート画面（SC-03）。URL: `/cart`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/CartPage.tsx`。使用API: A-08 `GET /api/cart`、A-10 `PATCH /api/cart/items/:cartItemId`、A-11 `DELETE /api/cart/items/:cartItemId`。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-08 カート取得API設計書](../02_API設計書/ec-site-A-08_カート取得API設計書.md)、[A-10 カート数量変更API設計書](../02_API設計書/ec-site-A-10_カート数量変更API設計書.md)、[A-11 カート明細削除API設計書](../02_API設計書/ec-site-A-11_カート明細削除API設計書.md) を根拠に作成したカート画面単体の詳細設計書であり、実装前の新規設計である。カートへの商品追加は「ec-site-SC-02_商品詳細画面設計書.md」、購入手続きは「ec-site-SC-04_購入手続き画面設計書.md」を参照。
 
 ## 1. 画面項目定義
 

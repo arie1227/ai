@@ -1,6 +1,6 @@
 # ec-site 購入手続き画面設計書
 
-画面名: 購入手続き画面（SC-04）。URL: `/checkout`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/CheckoutPage.tsx`。使用API: A-12 `GET /api/checkout`（`ec-site/ec-site-web/backend/internal/handler/checkout_handler.go`）、A-13 `POST /api/orders`（`ec-site/ec-site-web/backend/internal/handler/order_handler.go`）。注文確定処理はバックエンドの `ec-site/ec-site-web/backend/internal/service/order_service.go` で行う。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-12 購入手続き情報取得API設計書](../02_API設計書/ec-site-A-12_購入手続き情報取得API設計書.md)、[A-13 注文確定API設計書](../02_API設計書/ec-site-A-13_注文確定API設計書.md) を根拠に作成した購入手続き画面単体の詳細設計書であり、実装前の新規設計である。カート画面については「ec-site-SC-03_カート画面設計書.md」、注文完了画面については「ec-site-SC-05_注文完了画面設計書.md」を参照。
+画面名: 購入手続き画面（SC-04）。URL: `/checkout`。画面コンポーネント: `ec-site/ec-site-web/frontend/src/pages/CheckoutPage.tsx`。使用API: A-12 `GET /api/checkout`、A-13 `POST /api/orders`。注文確定処理は A-13 の設計書に従いバックエンドで行う。本書は `ec-site-docs/基本設計/ec-site-テーブル定義書.md`、`ec-site-docs/詳細設計/01_画面設計書/ec-site-画面共通仕様書.md`、[A-12 購入手続き情報取得API設計書](../02_API設計書/ec-site-A-12_購入手続き情報取得API設計書.md)、[A-13 注文確定API設計書](../02_API設計書/ec-site-A-13_注文確定API設計書.md) を根拠に作成した購入手続き画面単体の詳細設計書であり、実装前の新規設計である。カート画面については「ec-site-SC-03_カート画面設計書.md」、注文完了画面については「ec-site-SC-05_注文完了画面設計書.md」を参照。
 
 ## 1. 画面項目定義
 
@@ -111,7 +111,7 @@ A-13 `POST /api/orders` 呼び出し時にチェックする。文字列項目�
 
 - 配送先・支払方法を選択して注文を確定するボタンを押下すると、A-13 `POST /api/orders` を呼び出す（リクエストは[注文確定API設計書](../02_API設計書/ec-site-A-13_注文確定API設計書.md)）。
 - **バリデーションエラー時**（`400`）: 注文は作成されない。購入手続き画面にとどまり、配送先の選択、新しい住所の入力値、支払方法の選択はそのまま保持して、エラーのある項目の下に `fieldErrors` のメッセージを表示する。前回表示していたエラーメッセージは消してから表示する。
-- **正常時**（`201`）: バックエンドの注文確定処理（`order_service.go`）が以下を1トランザクションで行う（[テーブル定義書](../../基本設計/ec-site-テーブル定義書.md)の5章）。
+- **正常時**（`201`）: バックエンドの注文確定処理が以下を1トランザクションで行う（[テーブル定義書](../../基本設計/ec-site-テーブル定義書.md)の5章）。
   0. カート・商品を取得し、3.2 と同じ事前チェックを行う。該当する場合はトランザクションをロールバックし、`409`（`CART_EMPTY`／`CART_NOT_PURCHASABLE`）を返す（画面表示後に別タブでカートを変更した場合、在庫が減った場合など）
   1. 新しい住所を選択した場合は `addresses` に保存する。ログインユーザーに既定の住所が無ければ `is_default = true`、あれば `false` とする
   2. カート内の各商品の `products.stock_quantity` から数量を減算する（`version` による楽観ロック。`UPDATE ... WHERE id = ? AND version = ?` の更新件数が0件なら競合）
