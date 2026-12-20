@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ecsite.mapper.ProductMapper">
+
+  <select id="listCategories" resultType="Category">
+    SELECT id, name FROM categories ORDER BY display_order ASC, id ASC
+  </select>
+
+  <sql id="searchWhere">
+    WHERE is_published = true
+    <if test="pattern != null">
+      AND (name ILIKE #{pattern} ESCAPE '\' OR description ILIKE #{pattern} ESCAPE '\')
+    </if>
+    <if test="categoryId != null">
+      AND category_id = #{categoryId}
+    </if>
+  </sql>
+
+  <select id="count" resultType="long">
+    SELECT COUNT(*) FROM products <include refid="searchWhere"/>
+  </select>
+
+  <select id="list" resultType="Product">
+    SELECT id, category_id, name, description, price, stock_quantity, image_url, is_published, version
+    FROM products <include refid="searchWhere"/>
+    ORDER BY id DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findPublished" resultType="Product">
+    SELECT p.id, p.category_id, p.name, p.description, p.price, p.stock_quantity, p.image_url,
+           p.is_published, p.version, c.name AS category_name
+    FROM products p JOIN categories c ON c.id = p.category_id
+    WHERE p.id = #{id} AND p.is_published = true
+  </select>
+
+  <update id="decrementStock">
+    UPDATE products
+    SET stock_quantity = stock_quantity - #{quantity}, version = version + 1, updated_at = #{now}
+    WHERE id = #{id} AND version = #{version}
+  </update>
+</mapper>

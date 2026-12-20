@@ -9,5 +9,10 @@
 # Node
 node_modules/
 
+# Java（Gradle ビルド成果物・キャッシュ）
+**/backend-java/build/
+**/backend-java/.gradle/
+**/backend-java/.gradle-home/
+
 # ログ
 *.log

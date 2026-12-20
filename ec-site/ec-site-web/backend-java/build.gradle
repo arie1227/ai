@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+    id 'groovy'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'ec-site'
+version = '0.0.1'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5'
+    implementation 'org.springframework.security:spring-security-crypto'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.7'
+    runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.7'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.7'
+
+    // 単体テストは Spock（Groovy 4 系。Spring Boot 3.5 の BOM が管理する Groovy と揃える）
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.apache.groovy:groovy'
+    testImplementation 'org.spockframework:spock-core:2.4-groovy-4.0'
+    testImplementation 'org.spockframework:spock-spring:2.4-groovy-4.0'
+    // Spock の mock maker が参照する（Mockito を外したので明示する）
+    testRuntimeOnly 'net.bytebuddy:byte-buddy'
+}
+
+// テストはモックライブラリを使わない（Groovy のマップ→インターフェース変換のスタブで足りる）。
+// Mockito が入っていると Spock の Spring 連携が inline モックメーカー（JVM への自己アタッチ）を毎回初期化し、
+// 自己アタッチできない環境（サンドボックス等）でテストが起動しなくなるため、テストの依存から外す
+configurations.matching { it.name.startsWith('test') }.configureEach {
+    exclude group: 'org.mockito'
+}
+
+// app-run.sh が固定名で起動できるよう、-plain.jar を作らずファイル名を固定する
+jar {
+    enabled = false
+}
+
+bootJar {
+    archiveFileName = 'ec-site-backend.jar'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // @TempDir などの一時ファイルをビルド出力の下に置く（OS の一時領域に書けない環境でも動くように）
+    def testTmp = layout.buildDirectory.dir('tmp/test-tmp')
+    doFirst {
+        testTmp.get().asFile.mkdirs()
+    }
+    systemProperty 'java.io.tmpdir', testTmp.get().asFile.absolutePath
+}

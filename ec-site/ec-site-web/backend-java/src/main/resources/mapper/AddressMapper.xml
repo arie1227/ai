@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ecsite.mapper.AddressMapper">
+
+  <sql id="columns">id, user_id, recipient_name, postal_code, prefecture, city, address_line, building, phone_number, is_default</sql>
+
+  <select id="listByUser" resultType="Address">
+    SELECT <include refid="columns"/> FROM addresses WHERE user_id = #{userId}
+    ORDER BY is_default DESC, created_at ASC, id ASC
+  </select>
+
+  <select id="findByIdAndUser" resultType="Address">
+    SELECT <include refid="columns"/> FROM addresses WHERE id = #{id} AND user_id = #{userId}
+  </select>
+
+  <select id="hasDefault" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM addresses WHERE user_id = #{userId} AND is_default = true)
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO addresses (user_id, recipient_name, postal_code, prefecture, city, address_line, building, phone_number, is_default)
+    VALUES (#{userId}, #{recipientName}, #{postalCode}, #{prefecture}, #{city}, #{addressLine}, #{building}, #{phoneNumber}, #{isDefault})
+  </insert>
+</mapper>
