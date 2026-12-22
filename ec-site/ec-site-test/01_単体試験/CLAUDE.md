@@ -4,7 +4,7 @@
 
 パスの書き方: この CLAUDE.md の中で `01_画面/…`・`screen-test/…`・`.claude/…` は `01_単体試験/` からの相対パス。他ディレクトリ（`ec-site/docker/`、`ec-site/ec-site-web/` など）はリポジトリルート基準。
 
-関連: アプリの起動・`.env` 準備・DB 起動・Node 22 の PATH 補足は [ec-site-web の CLAUDE.md](../../ec-site-web/CLAUDE.md)（cwd が `01_単体試験/` のときは自動では読まれないので、画面試験の前に参照する）。skill 共通の書き方は [.claude/CLAUDE.md](../../../.claude/CLAUDE.md)。
+関連: アプリの起動・`.env` 準備・DB 起動・Node 22 の PATH 補足は [ec-site-web の CLAUDE.md](../../ec-site-web/CLAUDE.md)（cwd が `01_単体試験/` のときは自動では読まれないので、画面試験の前に参照する）。skill 共通の書き方は `~/workspace/ai-settings/README.md` の「スキルの決まり」。
 
 ## 単体試験項目票の Writer/Reviewer 構成
 
@@ -39,7 +39,7 @@
 
 ## このディレクトリの skill を新規作成・改修するときの追加ルール
 
-共通の書き方（frontmatter・番号付き手順・スコープ外など）は [.claude/CLAUDE.md](../../../.claude/CLAUDE.md) に従い、加えて次を守る。
+共通の書き方（frontmatter・番号付き手順・スコープ外など）は `~/workspace/ai-settings/README.md` の「スキルの決まり」 に従い、加えて次を守る。
 
 - エージェント専用の手順書 skill（`write-unit-case-*` / `review-unit-case-*`）は `user-invocable: false` を付け、description に発火フレーズではなく「どのエージェントが実行するか」を書く。
 - 試験項目票では画面要素を物理名（id・class）ではなく論理名（表示ラベル・ボタン文言）で書く。No. は画面内 1 始まりの連番で、実行可能な順（非永続→登録→境界値→削除・0件確認を最後）に並べる。
