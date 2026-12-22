@@ -5,18 +5,18 @@ import { test } from 'node:test';
 import { validate } from '../../src/config.ts';
 import { report, runCase } from '../../src/runner.ts';
 import type { CheckRecord } from '../../src/runner.ts';
-import { ec-siteConfig, fakeCollectors, tempDir, todoConfig } from './helpers.ts';
+import { ecSiteConfig, fakeCollectors, tempDir, readOnlyConfig } from './helpers.ts';
 
 const statuses = (checks: CheckRecord[]) => Object.fromEntries(checks.map((c) => [c.name, c.status]));
 const failures = (checks: CheckRecord[]) => checks.filter((c) => c.status === 'FAIL').map((c) => c.name);
 
 test('before failure blocks browser but attempts after', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   let snapshots = 0;
   const { collectors, calls } = fakeCollectors({
     dbSnapshot: async () => {
       if (++snapshots === 1) throw new Error('offline');
-      return { todos: [] };
+      return { products: [] };
     },
   });
   const root = tempDir();
@@ -28,11 +28,11 @@ test('before failure blocks browser but attempts after', async () => {
 });
 
 test('browser failure still collects DB, S3 and EC2', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   kase.s3 = { bucket: 'sample', prefix: '', expectedKeys: ['result.txt'] };
   kase.ec2 = { instanceId: 'i-0123456789abcdef0', logPath: '/var/log/app.log', lines: 10, contains: ['request completed'] };
   const { collectors, calls } = fakeCollectors({
-    dbSnapshot: async () => ({ todos: [{ id: 1 }] }),
+    dbSnapshot: async () => ({ products: [{ id: 1 }] }),
     browser: async () => { throw new Error('UI failed'); },
     s3Snapshot: async () => ({ Contents: [{ Key: 'result.txt' }] }),
     ec2Log: async () => 'request completed',
@@ -46,18 +46,18 @@ test('browser failure still collects DB, S3 and EC2', async () => {
 });
 
 test('DB difference and missing S3 objects fail', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   kase.s3 = { bucket: 'sample', prefix: '', expectedKeys: ['missing.txt'] };
   let snapshots = 0;
   const { collectors } = fakeCollectors({
-    dbSnapshot: async () => (++snapshots === 1 ? { todos: [] } : { todos: [{ id: 1 }] }),
+    dbSnapshot: async () => (++snapshots === 1 ? { products: [] } : { products: [{ id: 1 }] }),
   });
   const checks = await runCase(config, kase, path.join(tempDir(), 'case'), true, collectors);
   assert.deepEqual(failures(checks), ['DB unchanged', 'S3']);
 });
 
 test('seed runs before the DB before snapshot and its result is saved', async () => {
-  const { config, kase } = ec-siteConfig();
+  const { config, kase } = ecSiteConfig();
   const { collectors, calls } = fakeCollectors({
     seed: async () => ({ files: [{ file: 'seed/01_products.sql', sha256: 'abc' }], output: '' }),
     dbSnapshot: async () => ({ pw_products: kase.database.expectedBefore!.pw_products }),
@@ -70,7 +70,7 @@ test('seed runs before the DB before snapshot and its result is saved', async ()
 });
 
 test('seed failure blocks browser but still collects after-evidence', async () => {
-  const { config, kase } = ec-siteConfig();
+  const { config, kase } = ecSiteConfig();
   const { collectors, calls } = fakeCollectors({
     seed: async () => { throw new Error('psql: exit 3'); },
     dbSnapshot: async () => ({ pw_products: [] }),
@@ -83,36 +83,36 @@ test('seed failure blocks browser but still collects after-evidence', async () =
 });
 
 test('unchanged with names compares only the listed queries', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   kase.database = {
-    queries: { todos: 'SELECT id FROM todos', audit: 'SELECT id FROM audit' },
-    unchanged: ['todos'],
+    queries: { products: 'SELECT id FROM products', audit: 'SELECT id FROM audit' },
+    unchanged: ['products'],
   };
   validate(config);
   let snapshots = 0;
   const { collectors } = fakeCollectors({
-    dbSnapshot: async () => ({ todos: [{ id: 1 }], audit: [{ id: ++snapshots }] }),
+    dbSnapshot: async () => ({ products: [{ id: 1 }], audit: [{ id: ++snapshots }] }),
   });
   const checks = await runCase(config, kase, path.join(tempDir(), 'case'), true, collectors);
   assert.equal(statuses(checks)['DB unchanged'], 'PASS');
 });
 
 test('expectedAfter reports which named query differs', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   kase.database = {
-    queries: { todos: 'SELECT id FROM todos', users: 'SELECT id FROM users' },
-    expectedAfter: { todos: [{ id: 1 }], users: [] },
+    queries: { products: 'SELECT id FROM products', users: 'SELECT id FROM users' },
+    expectedAfter: { products: [{ id: 1 }], users: [] },
   };
-  const { collectors } = fakeCollectors({ dbSnapshot: async () => ({ todos: [{ id: 1 }], users: [{ id: 9 }] }) });
+  const { collectors } = fakeCollectors({ dbSnapshot: async () => ({ products: [{ id: 1 }], users: [{ id: 9 }] }) });
   const checks = await runCase(config, kase, path.join(tempDir(), 'case'), true, collectors);
   const record = checks.find((c) => c.name === 'DB after assertion');
   assert.equal(record?.status, 'FAIL');
   assert.match(record?.error ?? '', /users/);
-  assert.doesNotMatch(record?.error ?? '', /todos/);
+  assert.doesNotMatch(record?.error ?? '', /products/);
 });
 
 test('app log start failure is NOT_RUN, not PASS', async () => {
-  const { config, kase } = ec-siteConfig();
+  const { config, kase } = ecSiteConfig();
   const { collectors, calls } = fakeCollectors({
     appLogMark: () => { throw new Error('ENOENT'); },
     dbSnapshot: async () => ({ pw_products: kase.database.expectedBefore!.pw_products }),
@@ -124,7 +124,7 @@ test('app log start failure is NOT_RUN, not PASS', async () => {
 });
 
 test('not-applicable app log is recorded with its reason', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   const { collectors, calls } = fakeCollectors();
   const checks = await runCase(config, kase, path.join(tempDir(), 'case'), true, collectors);
   assert.ok(!calls.includes('appLogMark'));

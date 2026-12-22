@@ -16,11 +16,11 @@
   "cases": [
     {
       "id": "No1",
-      "spec": "todo.spec.ts",
-      "title": "No1 タイトル未入力時は登録されない",
+      "spec": "ec-site-sample.spec.ts",
+      "title": "No1 キーワードで試験用商品を検索できる",
       "database": {
         "queries": {
-          "todos": "SELECT id, title, description, due_date, status, created_at FROM todos ORDER BY id"
+          "products": "SELECT id, name, price FROM products ORDER BY id"
         },
         "unchanged": true
       },
@@ -39,7 +39,7 @@
       },
       "ec2": {
         "instanceId": "REPLACE_WITH_INSTANCE_ID",
-        "logPath": "/var/log/todo/application.log",
+        "logPath": "/var/log/ec-site/application.log",
         "lines": 100,
         "contains": [
           "REPLACE_WITH_EXPECTED_LOG_TEXT"

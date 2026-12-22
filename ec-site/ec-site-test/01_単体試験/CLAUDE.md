@@ -57,7 +57,7 @@
 - `run-playwright-unit-test` は試験項目票1ファイル・対応表・レビュー済みspec/config/seedの一致を確認して、その設定を指定しCLIを実行する。コード作成や期待値の修正は行わない。`_02_異常系` の障害注入は対象外。
 - 各操作は `specs/evidence.ts` のstepを使用して撮影する。seed失敗時は画面操作をせず、画面が失敗してもDB事後・アプリログ・AWSの収集を試み、未実施や取得エラーを成功扱いしない。
 - 成果物は `screen-test/runs/<UTC日時>-<ID>/` に実行単位で保存し、Git管理外。従来のMCP証跡は既存ファイルとして保持する。
-- サンプル: ECサイトの商品検索1件（`specs/ec-site-sample.spec.ts`・`plans/ec-site-sample/`。seed・複数クエリ・appLogの例）。旧Todoの必須入力検証1件（`specs/todo.spec.ts`・`plans/todo/`・`config.todo-local.json`）は現状のアプリでは動かない。ローカル設定ではS3・EC2は理由付き対象外で、AWSを確認したとは扱わない。
+- サンプル: ECサイトの商品検索1件（`specs/ec-site-sample.spec.ts`・`plans/ec-site-sample/`。seed・appLogの例）。ローカル設定ではS3・EC2は理由付き対象外で、AWSを確認したとは扱わない。
 - DB全体の復元・S3削除などの初期化は自動実行しない。DBの変更は設定で指定した seed のみ。
 
 ```bash

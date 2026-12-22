@@ -8,7 +8,7 @@ import type { AwsCall } from '../../src/aws.ts';
 import { browser } from '../../src/browser.ts';
 import { dbSnapshot, seed } from '../../src/db.ts';
 import type { CommandFn, CommandOptions } from '../../src/process.ts';
-import { ec-siteConfig, tempDir, todoConfig } from './helpers.ts';
+import { ecSiteConfig, tempDir, readOnlyConfig } from './helpers.ts';
 
 function recordingCommand(outputs: string[]): { run: CommandFn; calls: { args: string[]; options?: CommandOptions }[] } {
   const calls: { args: string[]; options?: CommandOptions }[] = [];
@@ -27,9 +27,9 @@ function sequence(responses: unknown[]): { call: AwsCall; args: string[][] } {
 const noSleep = async () => {};
 
 test('psql snapshot uses a read-only transaction and no password in args', async () => {
-  const { config, kase } = todoConfig();
-  const { run, calls } = recordingCommand([JSON.stringify({ database: 'appdb', user: 'readonly_user', results: { todos: [] } })]);
-  assert.deepEqual(await dbSnapshot(config, kase, run), { todos: [] });
+  const { config, kase } = readOnlyConfig();
+  const { run, calls } = recordingCommand([JSON.stringify({ database: 'appdb', user: 'readonly_user', results: { products: [] } })]);
+  assert.deepEqual(await dbSnapshot(config, kase, run), { products: [] });
   const { args, options } = calls[0];
   assert.ok(options?.stdin?.includes('BEGIN READ ONLY;'));
   assert.ok(options?.env?.PGOPTIONS?.includes('default_transaction_read_only=on'));
@@ -37,23 +37,23 @@ test('psql snapshot uses a read-only transaction and no password in args', async
 });
 
 test('multiple named queries are fetched in one psql call', async () => {
-  const { config, kase } = todoConfig();
-  kase.database.queries = { todos: 'SELECT id FROM todos', users: 'SELECT id FROM users' };
-  const { run, calls } = recordingCommand([JSON.stringify({ database: 'appdb', user: 'readonly_user', results: { todos: [], users: [] } })]);
+  const { config, kase } = readOnlyConfig();
+  kase.database.queries = { products: 'SELECT id FROM products', users: 'SELECT id FROM users' };
+  const { run, calls } = recordingCommand([JSON.stringify({ database: 'appdb', user: 'readonly_user', results: { products: [], users: [] } })]);
   await dbSnapshot(config, kase, run);
   assert.equal(calls.length, 1);
-  assert.match(calls[0].options?.stdin ?? '', /'todos',\(SELECT .* FROM \(SELECT id FROM todos\)/);
+  assert.match(calls[0].options?.stdin ?? '', /'products',\(SELECT .* FROM \(SELECT id FROM products\)/);
   assert.match(calls[0].options?.stdin ?? '', /'users',\(SELECT .* FROM \(SELECT id FROM users\)/);
 });
 
 test('snapshot from an unexpected database or user fails', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   const { run } = recordingCommand([JSON.stringify({ database: 'prod', user: 'readonly_user', results: {} })]);
   await assert.rejects(dbSnapshot(config, kase, run), /Unexpected database/);
 });
 
 test('seed verifies the target before writing and runs files in one transaction', async () => {
-  const { config, kase } = ec-siteConfig();
+  const { config, kase } = ecSiteConfig();
   const { run, calls } = recordingCommand([JSON.stringify({ database: config.database.name, user: 'playwright_user' }), '']);
   const result = await seed(config, kase, run);
   assert.equal(calls.length, 2);
@@ -65,7 +65,7 @@ test('seed verifies the target before writing and runs files in one transaction'
 });
 
 test('seed does not write when connected to an unexpected database', async () => {
-  const { config, kase } = ec-siteConfig();
+  const { config, kase } = ecSiteConfig();
   const { run, calls } = recordingCommand([JSON.stringify({ database: 'other', user: 'playwright_user' })]);
   await assert.rejects(seed(config, kase, run), /Unexpected database/);
   assert.equal(calls.length, 1);
@@ -113,7 +113,7 @@ test('app log that shrank (rotated/truncated) fails', async () => {
 });
 
 test('SSM propagation polling and log path quoting', async () => {
-  const { config } = todoConfig();
+  const { config } = readOnlyConfig();
   const { call, args } = sequence([
     { Command: { CommandId: 'command-id' } },
     { CommandInvocations: [] },
@@ -127,7 +127,7 @@ test('SSM propagation polling and log path quoting', async () => {
 });
 
 test('truncated EC2 output does not pass', async () => {
-  const { config } = todoConfig();
+  const { config } = readOnlyConfig();
   const { call } = sequence([
     { Command: { CommandId: 'command-id' } },
     { CommandInvocations: [{ Status: 'Success' }] },
@@ -138,7 +138,7 @@ test('truncated EC2 output does not pass', async () => {
 });
 
 test('skipped browser test is not PASS', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   const directory = tempDir();
   writeFileSync(path.join(directory, 'playwright.json'), JSON.stringify({ stats: { expected: 0, unexpected: 0, skipped: 1, flaky: 0 } }));
   const { run } = recordingCommand(['']);
@@ -146,7 +146,7 @@ test('skipped browser test is not PASS', async () => {
 });
 
 test('missing Playwright report is an execution failure', async () => {
-  const { config, kase } = todoConfig();
+  const { config, kase } = readOnlyConfig();
   const run: CommandFn = async () => { throw new Error('node: exit 1'); };
   await assert.rejects(browser(kase, config, tempDir(), run), /report missing/);
 });

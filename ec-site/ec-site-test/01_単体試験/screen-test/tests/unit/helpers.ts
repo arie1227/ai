@@ -18,12 +18,16 @@ export function tempDir(): string {
   return directory;
 }
 
-export function todoConfig(): { config: Config; kase: CaseConfig } {
-  const config = loadConfig(path.join(ROOT, 'config.todo-local.json'));
-  return { config, kase: config.cases[0] };
+export function readOnlyConfig(): { config: Config; kase: CaseConfig } {
+  const { config, kase } = ecSiteConfig();
+  config.database = { name: 'appdb', host: 'localhost', user: 'readonly_user' };
+  delete kase.seed;
+  kase.database = { queries: { products: 'SELECT id FROM products ORDER BY id' }, unchanged: true };
+  kase.appLog = { notApplicable: '読み取り専用の単体試験ではログを収集しない' };
+  return { config, kase };
 }
 
-export function ec-siteConfig(): { config: Config; kase: CaseConfig } {
+export function ecSiteConfig(): { config: Config; kase: CaseConfig } {
   const config = loadConfig(path.join(ROOT, 'plans', 'ec-site-sample', 'config.example.json'));
   return { config, kase: config.cases[0] };
 }
@@ -37,7 +41,7 @@ export function fakeCollectors(overrides: Partial<Collectors> = {}): { collector
   };
   const base: Collectors = {
     seed: async () => ({ files: [], output: '' }),
-    dbSnapshot: async () => ({ todos: [] }),
+    dbSnapshot: async () => ({ products: [] }),
     appLogMark: () => 0,
     appLogCollect: async () => '',
     browser: async () => {},

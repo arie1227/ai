@@ -1,10 +1,10 @@
-# DB再作成手順（Todo → ec-site スキーマへの切り替え）
+# DB再作成手順（ECサイト）
 
 既存のDBボリュームを削除し、ec-site のスキーマ（`postgresql/initdb/01_init.sql`）でDBを作り直す手順。
 
 ## 背景
 
-PostgreSQL イメージの初期化スクリプト（`postgresql/initdb/` → コンテナ内 `/docker-entrypoint-initdb.d/`）は、**データボリューム `postgres-data` が空のときの初回起動時にだけ**実行される。既存ボリュームにTodoのデータが残っている限り、コンテナを再起動しても ec-site のテーブルは作成されない。そのため、ボリュームを削除してから起動し直す。
+PostgreSQL イメージの初期化スクリプト（`postgresql/initdb/` → コンテナ内 `/docker-entrypoint-initdb.d/`）は、**データボリューム `postgres-data` が空のときの初回起動時にだけ**実行される。初期化スクリプトを再実行するには、ボリュームを削除してから起動し直す。
 
 初回起動時に実行されるスクリプト（ファイル名順）:
 
@@ -17,7 +17,7 @@ PostgreSQL イメージの初期化スクリプト（`postgresql/initdb/` → �
 
 ## 注意
 
-- **手順1でTodoのデータはすべて削除され、元に戻せない。** 残したいデータがある場合は、先に下記「（任意）事前バックアップ」を行う。
+- **手順1で既存のデータはすべて削除され、元に戻せない。** 残したいデータがある場合は、先に下記「（任意）事前バックアップ」を行う。
 - `.env` の `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_READONLY_PASSWORD` / `POSTGRES_PLAYWRIGHT_PASSWORD` は再作成後の値になる。変更したい場合は手順1の前に `.env` を編集しておく。
 - ec-site のバックエンド（`ec-site/ec-site-web/backend-go`）はスキーマを変更しないため、再作成後にアプリを起動してもテーブル構成は変わらない。
 
@@ -29,10 +29,10 @@ PostgreSQL イメージの初期化スクリプト（`postgresql/initdb/` → �
 
 ## （任意）事前バックアップ
 
-Todoのデータを残したい場合のみ実行する。コンテナが起動している状態で行う。
+既存のデータを残したい場合のみ実行する。コンテナが起動している状態で行う。
 
 ```bash
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > backup_todo_$(date +%Y%m%d%H%M).sql
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > backup_ec_site_$(date +%Y%m%d%H%M).sql
 ```
 
 ## 手順1: コンテナとDBボリュームを削除する
@@ -85,7 +85,7 @@ docker compose up -d --build
 
 | 症状 | 原因と対処 |
 |---|---|
-| `\dt` で `todos` しか表示されない／テーブルが無い | ボリュームが削除されていない。`docker volume ls` で `docker_postgres-data` 等が残っていないか確認し、手順1からやり直す |
+| `\dt` で ECサイトのテーブルが表示されない | ボリュームが削除されていない。`docker volume ls` で `docker_postgres-data` 等が残っていないか確認し、手順1からやり直す |
 | ログに `01_init.sql`・`03_seed.sql` の `ERROR` が出てコンテナが停止する | DDL・初期データの誤り。初期化スクリプトが途中で失敗すると初期化は完了しないため、該当ファイルを修正後、手順1・2をやり直す |
 | `POSTGRES_PASSWORD is required` 等で起動しない | `.env` の値が空。`.env` を埋めてから手順2を実行する |
 | ポート 5432 が使用中で起動しない | 他の PostgreSQL が起動している。停止するか、`.env` の `POSTGRES_PORT` を変更する |
